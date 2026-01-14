@@ -1,0 +1,20 @@
+{
+  "users": [
+    {
+      "username": "dave",
+      "password": "dave",
+      "apiKey": "1549cdaca634ab1b4cdd26a93e29ad3a"
+    },
+    {
+      "username": "898989",
+      "password": "8898989",
+      "apiKey": "e1cbf616b2ce7a8f5af60eb5691f8017"
+    },
+    {
+      "username": "penis",
+      "password": "dave",
+      "apiKey": "3157ff60a8f78bf471a78f017799d1a3"
+    }
+  ],
+  "messages": []
+}

@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webhook Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e1e2e 0%, #0f0f14 100%);
+      color: #dcddde;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .auth-box {
+      background: #2b2d31;
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .dashboard {
+      background: #2b2d31;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #ffffff;
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #b5bac1;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      color: #b5bac1;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    input {
+      width: 100%;
+      background: #1e1f22;
+      border: 1px solid #1e1f22;
+      border-radius: 4px;
+      padding: 12px;
+      color: #dcddde;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #5865f2;
+    }
+
+    button {
+      width: 100%;
+      background: #5865f2;
+      border: none;
+      border-radius: 4px;
+      padding: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+
+    button:hover {
+      background: #4752c4;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: #00a8fc;
+      margin-top: 8px;
+    }
+
+    button.secondary:hover {
+      background: rgba(0, 168, 252, 0.1);
+    }
+
+    button.danger {
+      background: #da373c;
+    }
+
+    button.danger:hover {
+      background: #a12d30;
+    }
+
+    .error {
+      background: #f23f42;
+      color: white;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .success {
+      background: #23a55a;
+      color: white;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .api-key-box {
+      background: #1e1f22;
+      padding: 16px;
+      border-radius: 4px;
+      margin: 16px 0;
+      border-left: 4px solid #5865f2;
+    }
+
+    .api-key-box h3 {
+      color: #ffffff;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .api-key {
+      font-family: 'Courier New', monospace;
+      color: #00a8fc;
+      word-break: break-all;
+      font-size: 14px;
+    }
+
+    .messages-container {
+      margin-top: 24px;
+      height: 600px;
+      overflow-y: auto;
+      background: #1e1f22;
+      border-radius: 4px;
+      padding: 16px;
+    }
+
+    .messages-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 0;
+      background: #1e1f22;
+      padding-bottom: 8px;
+      z-index: 10;
+    }
+
+    .messages-header h2 {
+      color: #ffffff;
+      font-size: 18px;
+    }
+
+    .message {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #2b2d31;
+      border-radius: 4px;
+      border-left: 3px solid #5865f2;
+      position: relative;
+    }
+
+    .message-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .username {
+      color: #00a8fc;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .timestamp {
+      color: #80848e;
+      font-size: 11px;
+    }
+
+    .message-content {
+      color: #dcddde;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .message-file {
+      margin-top: 8px;
+      padding: 8px;
+      background: #1e1f22;
+      border-radius: 4px;
+      border: 1px solid #3ba55d;
+    }
+
+    .message-file a {
+      color: #3ba55d;
+      text-decoration: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message-file a:hover {
+      text-decoration: underline;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #da373c;
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s;
+      width: auto;
+      margin: 0;
+    }
+
+    .message:hover .delete-btn {
+      opacity: 1;
+    }
+
+    .delete-btn:hover {
+      background: #a12d30;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background: #1e1f22;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+
+    .user-info span {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #1e1f22;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #4e5058;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5865f2;
+    }
+
+    .copy-btn {
+      background: #3ba55d;
+      width: auto;
+      padding: 8px 16px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .copy-btn:hover {
+      background: #2d7d46;
+    }
+
+    .clear-all-btn {
+      background: #da373c;
+      width: auto;
+      padding: 6px 12px;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .clear-all-btn:hover {
+      background: #a12d30;
+    }
+
+    .usage-guide {
+      background: #1e1f22;
+      padding: 16px;
+      border-radius: 4px;
+      margin: 16px 0;
+      border-left: 4px solid #3ba55d;
+    }
+
+    .usage-guide h3 {
+      color: #ffffff;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .code-block {
+      background: #0f0f14;
+      padding: 12px;
+      border-radius: 4px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    .code-block pre {
+      color: #00a8fc;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .usage-guide p {
+      color: #b5bac1;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login View -->
+    <div id="loginView" class="auth-box">
+      <h1>Welcome Back!</h1>
+      <p class="subtitle">Login to access your webhook dashboard</p>
+      
+      <div id="loginError" class="error hidden"></div>
+      
+      <form id="loginForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUsername" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit">Login</button>
+        <button type="button" class="secondary" onclick="showRegister()">Need an account? Register</button>
+      </form>
+    </div>
+
+    <!-- Register View -->
+    <div id="registerView" class="auth-box hidden">
+      <h1>Create Account</h1>
+      <p class="subtitle">Register to get your API key</p>
+      
+      <div id="registerError" class="error hidden"></div>
+      <div id="registerSuccess" class="success hidden"></div>
+      
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="registerUsername" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="registerPassword" required>
+        </div>
+        <button type="submit">Create Account</button>
+        <button type="button" class="secondary" onclick="showLogin()">Already have an account? Login</button>
+      </form>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboardView" class="dashboard hidden">
+      <div class="user-info">
+        <span id="currentUser"></span>
+        <button class="danger" onclick="logout()" style="width: auto; padding: 8px 16px;">Logout</button>
+      </div>
+
+      <div class="api-key-box">
+        <h3>Your API Key</h3>
+        <div class="api-key" id="apiKeyDisplay"></div>
+        <button class="copy-btn" onclick="copyApiKey()">Copy Key</button>
+      </div>
+
+      <div class="usage-guide">
+        <h3>📡 How to Send Messages via API</h3>
+        <p><strong>Endpoint:</strong> <code>/.netlify/functions/webhook</code></p>
+        
+        <p><strong>Example: Send Text Message</strong></p>
+        <div class="code-block">
+          <pre>curl -X POST https://your-site.netlify.app/.netlify/functions/webhook \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "MyBot", "content": "Hello from API!"}'</pre>
+        </div>
+
+        <p><strong>Example: Send Message with File Embed</strong></p>
+        <div class="code-block">
+          <pre>curl -X POST https://your-site.netlify.app/.netlify/functions/webhook \
+  -H "X-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"username": "FileBot", "content": "Check out this file", "file": {"name": "report.pdf", "url": "https://example.com/file.pdf"}}'</pre>
+        </div>
+
+        <p><strong>Python Example:</strong></p>
+        <div class="code-block">
+          <pre>import requests
+
+url = "https://your-site.netlify.app/.netlify/functions/webhook"
+headers = {"X-API-Key": "YOUR_API_KEY"}
+data = {
+    "username": "PythonBot",
+    "content": "Automated message",
+    "file": {"name": "data.csv", "url": "https://example.com/data.csv"}
+}
+requests.post(url, json=data, headers=headers)</pre>
+        </div>
+      </div>
+
+      <div class="messages-container">
+        <div class="messages-header">
+          <h2>Live Messages</h2>
+          <button class="clear-all-btn" onclick="clearAllMessages()">Clear All</button>
+        </div>
+        <div id="messagesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentApiKey = null;
+    let messageInterval = null;
+
+    window.onload = () => {
+      const savedUser = localStorage.getItem('username');
+      const savedKey = localStorage.getItem('apiKey');
+      if (savedUser && savedKey) {
+        loginSuccess(savedUser, savedKey);
+      }
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      try {
+        const response = await fetch('/.netlify/functions/login', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          localStorage.setItem('username', username);
+          localStorage.setItem('apiKey', data.apiKey);
+          loginSuccess(username, data.apiKey);
+        } else {
+          showError('loginError', data.message || 'Login failed');
+        }
+      } catch (error) {
+        showError('loginError', 'Connection error. Please try again.');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('registerUsername').value;
+      const password = document.getElementById('registerPassword').value;
+      
+      try {
+        const response = await fetch('/.netlify/functions/register', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          showSuccess('registerSuccess', 'Account created! Redirecting to login...');
+          setTimeout(() => {
+            showLogin();
+            document.getElementById('loginUsername').value = username;
+          }, 1500);
+        } else {
+          showError('registerError', data.message || 'Registration failed');
+        }
+      } catch (error) {
+        showError('registerError', 'Connection error. Please try again.');
+      }
+    });
+
+    function loginSuccess(username, apiKey) {
+      currentApiKey = apiKey;
+      
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('registerView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      
+      document.getElementById('currentUser').textContent = `Logged in as: ${username}`;
+      document.getElementById('apiKeyDisplay').textContent = apiKey;
+      
+      startMessagePolling();
+    }
+
+    function logout() {
+      localStorage.removeItem('username');
+      localStorage.removeItem('apiKey');
+      currentApiKey = null;
+      
+      if (messageInterval) {
+        clearInterval(messageInterval);
+      }
+      
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('loginForm').reset();
+    }
+
+    function showRegister() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('registerView').classList.remove('hidden');
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    function showLogin() {
+      document.getElementById('registerView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('registerError').classList.add('hidden');
+      document.getElementById('registerSuccess').classList.add('hidden');
+    }
+
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.remove('hidden');
+    }
+
+    function showSuccess(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.remove('hidden');
+    }
+
+    function copyApiKey() {
+      navigator.clipboard.writeText(currentApiKey);
+      const btn = event.target;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy Key', 2000);
+    }
+
+    function startMessagePolling() {
+      loadMessages();
+      messageInterval = setInterval(loadMessages, 1000);
+    }
+
+    async function loadMessages() {
+      try {
+        const response = await fetch('/.netlify/functions/messages');
+        const messages = await response.json();
+        
+        const messagesList = document.getElementById('messagesList');
+        messagesList.innerHTML = messages.map((msg, idx) => {
+          const date = new Date(msg.time);
+          const timeStr = date.toLocaleString();
+          const fileEmbed = msg.file ? `
+            <div class="message-file">
+              <a href="${msg.file.url}" target="_blank">
+                📎 ${msg.file.name}
+              </a>
+            </div>
+          ` : '';
+          
+          return `
+            <div class="message">
+              <button class="delete-btn" onclick="deleteMessage(${msg.time})">Delete</button>
+              <div class="message-header">
+                <span class="username">${msg.username}</span>
+                <span class="timestamp">${timeStr}</span>
+              </div>
+              <div class="message-content">${msg.content}</div>
+              ${fileEmbed}
+            </div>
+          `;
+        }).join('');
+      } catch (error) {
+        console.error('Failed to load messages:', error);
+      }
+    }
+
+    async function deleteMessage(timestamp) {
+      if (!confirm('Delete this message?')) return;
+      
+      try {
+        const response = await fetch('/.netlify/functions/delete-message', {
+          method: 'POST',
+          headers: { 'X-API-Key': currentApiKey },
+          body: JSON.stringify({ timestamp })
+        });
+        
+        if (response.ok) {
+          loadMessages();
+        } else {
+          alert('Failed to delete message');
+        }
+      } catch (error) {
+        alert('Error deleting message');
+      }
+    }
+
+    async function clearAllMessages() {
+      if (!confirm('Delete ALL messages? This cannot be undone!')) return;
+      
+      try {
+        const response = await fetch('/.netlify/functions/clear-messages', {
+          method: 'POST',
+          headers: { 'X-API-Key': currentApiKey }
+        });
+        
+        if (response.ok) {
+          loadMessages();
+        } else {
+          alert('Failed to clear messages');
+        }
+      } catch (error) {
+        alert('Error clearing messages');
+      }
+    }
+  </script>
+</body>
+</html>
